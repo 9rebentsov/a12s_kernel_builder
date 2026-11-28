@@ -3,8 +3,8 @@
 [GitHub Actions](https://github.com/features/actions)-powered builder for
 Samsung Galaxy A12 Nacho (a12s) kernel
 
-Toolchain that workflow uses: Clang 9.0.3 (r353983c) and GCC 4.9
-Workflow fetches both from GoogleSource (you can check links in build.yml)
+Toolchain that workflow uses: Clang 9.0.3 (r353983c) and GCC 4.9.
+Workflow fetches both from GoogleSource (you can check links in build.yml).
 
 ## Credits
 
