@@ -1,0 +1,48 @@
+on:
+    workflow_dispatch:
+        inputs:
+            ref:
+                description: 'The git reference to build (branch, tag, commit SHA)'
+                required: true
+                default: 'main'
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+              with:
+                  repository: 9rebentsov/android_kernel_samsung_a12s
+                  ref: ${{ github.event.inputs.ref }}
+                  fetch-depth: 1
+                  path: kernel_root
+                  show-progress: false
+
+            - name: Install prerequisites
+              run: |
+                  sudo apt-get update -y
+                  sudo apt-get install -y build-essential bc bison flex libssl-dev
+            
+            - name: Get toolchain from GoogleSource
+              run: |
+                mkdir -p toolchain/clang-r353983c toolchain/gcc-4.9
+                wget "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android10-release/clang-r353983c.tar.gz"
+                wget "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android10-release.tar.gz"
+                tar xf clang-r353983c.tar.gz -C toolchain/clang-r353983c
+                tar xf android10-release.tar.gz -C toolchain/gcc-4.9
+            
+            - name: Build kernel
+              run: |
+                sed -i 's|\$(srctree)/toolchain/clang/host/linux-x86/|$GITHUB_WORKSPACE/toolchain/clang-r353983c/|g' Makefile
+                sed -i 's|\$(srctree)/toolchain/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/|$GITHUB_WORKSPACE/toolchain/gcc-4.9/|g' Makefile
+
+                make exynos850-a12snsxx_defconfig
+                make -j$(nproc)
+              working-directory: kernel_root
+
+            - name: Upload kernel image
+              uses: actions/upload-artifact@v7
+              with:
+                  name: kernel-image
+                  path: kernel_root/arch/arm64/boot/Image
