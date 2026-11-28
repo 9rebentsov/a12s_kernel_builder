@@ -33,6 +33,10 @@ jobs:
                 tar xf android10-release.tar.gz -C toolchain/gcc-4.9
             
             - name: Build kernel
+              env:
+                ANDROID_MAJOR_VERSION: "t"
+                ARCH: "arm64"
+                PLATFORM_VERSION: 13
               run: |
                 sed -i 's|\$(srctree)/toolchain/clang/host/linux-x86/|$GITHUB_WORKSPACE/toolchain/clang-r353983c/|g' Makefile
                 sed -i 's|\$(srctree)/toolchain/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/|$GITHUB_WORKSPACE/toolchain/gcc-4.9/|g' Makefile
