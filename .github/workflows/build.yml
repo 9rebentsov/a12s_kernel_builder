@@ -15,6 +15,7 @@ jobs:
               with:
                   repository: 9rebentsov/android_kernel_samsung_a12s
                   ref: ${{ github.event.inputs.ref }}
+                  submodules: recursive
                   fetch-depth: 1
                   path: kernel_root
                   show-progress: false
